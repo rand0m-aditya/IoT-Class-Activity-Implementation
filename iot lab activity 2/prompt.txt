@@ -1,0 +1,23 @@
+Create a small Python 3 program (main.py) for a "Fleet Connectivity Monitoring"
+virtual IoT prototype, using only the standard library.
+
+- Simulate 3 virtual devices (dev1, dev2, dev3) with fixed synthetic readings
+  (no randomness) and fixed time steps (5 seconds, 12 steps).
+- A mocked broker (label: "MOCK: stands in for AWS IoT Core") stores each
+  device's last heartbeat time, last telemetry time and last telemetry topic.
+  Expected topic for each device is fleet/<device_id>/telemetry.
+- A monitor function (label: "MOCK: stands in for a cloud rule/Lambda")
+  classifies each device in this order:
+  1. heartbeat older than 15s -> OFFLINE
+  2. topic != expected topic -> TOPIC_MISMATCH
+  3. telemetry older than 20s -> MISSING_TELEMETRY
+  4. otherwise -> OK
+- Fault injection starting at step 4: "offline" (stop heartbeat and telemetry),
+  "no_telemetry" (heartbeat continues, readings stop), "wrong_topic"
+  (publish to a wrong topic).
+- Scenarios: normal, offline (dev1), no_telemetry (dev2), wrong_topic (dev3).
+- Save every step and device to results.csv with columns: timestamp, scenario,
+  step, sim_time, device_id, last_heartbeat, last_telemetry, topic, status.
+- Test runner: for each scenario, check the faulty device shows the expected
+  status in the log and the other devices stay OK. Print PASS/FAIL.
+- Terminal interface only. Allow "python main.py <scenario>" to run one scenario.
